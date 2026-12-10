@@ -1,3 +1,7 @@
+# Pinned so the data volume keeps its name even if the folder is renamed
+# (Compose otherwise prefixes volumes with the folder name).
+name: magicstream
+
 services:
   mongo:
     image: mongo:7

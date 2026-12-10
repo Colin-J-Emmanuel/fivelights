@@ -14,7 +14,7 @@ export function Layout() {
     <>
       <header className="site-header">
         <Link to="/" className="wordmark">
-          MagicStream
+          Five Lights
         </Link>
         <nav className="site-nav" aria-label="Main">
           <NavLink to="/" end>

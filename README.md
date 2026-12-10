@@ -1,10 +1,12 @@
-# MagicStream
+# Five Lights
 
 A full-stack movie streaming app with AI-ranked reviews and personalized recommendations. Users browse a movie catalog and watch trailers; an admin writes reviews, an LLM classifies each review into a fixed ranking, and users get recommendations from their favorite genres, sorted best-first.
 
 **Stack:** Go (Gin) · MongoDB · React · OpenAI-compatible LLM (Groq free tier) · Docker · Google Cloud Run
 
 **Live demo:** [magicstream-eight.vercel.app](https://magicstream-eight.vercel.app)
+
+*Formerly MagicStream. The live URL and some infrastructure names (the Cloud Run service, the database) keep the old name; see [Renamed at the surface, not in the data](#renamed-at-the-surface-not-in-the-data).*
 
 > **Status:** ✅ Complete and deployed. The backend is complete and tested: data layer, full authentication (registration, JWT sessions with rotation and revocation, role-based access), LLM-ranked reviews verified across two providers, and personalized recommendations backed by a verified index. The React client covers browsing, trailers, sign-in, silent session refresh, a protected recommendations page, and an admin review editor that ranks reviews with the LLM. The app runs in production on Vercel, Google Cloud Run, and MongoDB Atlas. See the [Build log](#build-log) for how each piece was built and tested.
 
@@ -67,8 +69,8 @@ The LLM is called **only when an admin saves a review**, never when a user brows
 ### Run locally
 
 ```bash
-git clone https://github.com/Colin-J-Emmanuel/magicstream.git
-cd magicstream
+git clone https://github.com/Colin-J-Emmanuel/fivelights.git
+cd fivelights
 
 # 1. Start MongoDB
 docker compose up -d
@@ -224,7 +226,7 @@ All API routes are mounted under `/api`; `/health` stays at the root for hosting
 ## Project structure
 
 ```
-magicstream/
+fivelights/
 ├── docker-compose.yml        # Local MongoDB with a persistent named volume
 ├── docs/
 │   └── screenshots/          # README images
@@ -606,6 +608,9 @@ The lesson was that the requirement wasn't really "never sleeps" but "wakes fast
 
 ### The database user can't administer the database
 The app's Atlas user has read/write access to data, not the admin role Atlas suggests by default. A leaked connection string could change data but not create users, drop permissions, or reconfigure the cluster.
+
+### Renamed at the surface, not in the data
+The project began as MagicStream and was renamed Five Lights, after the five marquee bulbs every film is ranked on. The rename covers what people see: the repository, the page title, the header, and this README. Names that other systems depend on were deliberately left alone. `DATABASE_NAME` stays `magicstream`, because changing it would point the API at an empty database. The Go module path, the Cloud Run service and its service account, and the Atlas cluster keep their names too: they're internal, and renaming them means migrations or redeploys with nothing visible to show for it. The old `vercel.app` address stays live so links already shared keep working. `docker-compose.yml` pins the Compose project name to `magicstream`, since Compose otherwise names the data volume after the folder, and renaming the local folder would silently start an empty database.
 
 ---
 
