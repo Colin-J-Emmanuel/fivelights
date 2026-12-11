@@ -4,9 +4,9 @@ A full-stack movie streaming app with AI-ranked reviews and personalized recomme
 
 **Stack:** Go (Gin) · MongoDB · React · OpenAI-compatible LLM (Groq free tier) · Docker · Google Cloud Run
 
-**Live demo:** [magicstream-eight.vercel.app](https://magicstream-eight.vercel.app)
+**Live demo:** [fivelights.vercel.app](https://fivelights.vercel.app)
 
-*Formerly MagicStream. The live URL and some infrastructure names (the Cloud Run service, the database) keep the old name; see [Renamed at the surface, not in the data](#renamed-at-the-surface-not-in-the-data).*
+*Formerly MagicStream. The old address, magicstream-eight.vercel.app, redirects here, and some internal names (the Cloud Run service, the database) keep the old name; see [Renamed at the surface, not in the data](#renamed-at-the-surface-not-in-the-data).*
 
 > **Status:** ✅ Complete and deployed. The backend is complete and tested: data layer, full authentication (registration, JWT sessions with rotation and revocation, role-based access), LLM-ranked reviews verified across two providers, and personalized recommendations backed by a verified index. The React client covers browsing, trailers, sign-in, silent session refresh, a protected recommendations page, and an admin review editor that ranks reviews with the LLM. The app runs in production on Vercel, Google Cloud Run, and MongoDB Atlas. See the [Build log](#build-log) for how each piece was built and tested.
 
@@ -149,7 +149,7 @@ Pin an exact model version rather than an alias like `gemini-flash-latest`, so r
 The production setup matches local development: the browser talks to a single origin, and `/api` requests are forwarded to the Go server.
 
 ```
-Browser ──▶ magicstream-eight.vercel.app
+Browser ──▶ fivelights.vercel.app
                ├── /api/*  ──rewrite──▶ Cloud Run (Go API) ──▶ MongoDB Atlas
                └── /*      ──▶ index.html (React Router handles the path)
 ```
@@ -610,7 +610,7 @@ The lesson was that the requirement wasn't really "never sleeps" but "wakes fast
 The app's Atlas user has read/write access to data, not the admin role Atlas suggests by default. A leaked connection string could change data but not create users, drop permissions, or reconfigure the cluster.
 
 ### Renamed at the surface, not in the data
-The project began as MagicStream and was renamed Five Lights, after the five marquee bulbs every film is ranked on. The rename covers what people see: the repository, the page title, the header, and this README. Names that other systems depend on were deliberately left alone. `DATABASE_NAME` stays `magicstream`, because changing it would point the API at an empty database. The Go module path, the Cloud Run service and its service account, and the Atlas cluster keep their names too: they're internal, and renaming them means migrations or redeploys with nothing visible to show for it. The old `vercel.app` address stays live so links already shared keep working. `docker-compose.yml` pins the Compose project name to `magicstream`, since Compose otherwise names the data volume after the folder, and renaming the local folder would silently start an empty database.
+The project began as MagicStream and was renamed Five Lights, after the five marquee bulbs every film is ranked on. The rename covers what people see: the repository, the page title, the header, and this README. Names that other systems depend on were deliberately left alone. `DATABASE_NAME` stays `magicstream`, because changing it would point the API at an empty database. The Go module path, the Cloud Run service and its service account, and the Atlas cluster keep their names too: they're internal, and renaming them means migrations or redeploys with nothing visible to show for it. The site moved to `fivelights.vercel.app`, and the old `magicstream-eight.vercel.app` address permanently redirects (308) to it rather than being removed: links already shared keep working, and the old name can't be claimed by someone else. Sessions don't carry over, since cookies belong to one domain, so signed-in users log in once more on the new address. `docker-compose.yml` pins the Compose project name to `magicstream`, since Compose otherwise names the data volume after the folder, and renaming the local folder would silently start an empty database.
 
 ---
 
