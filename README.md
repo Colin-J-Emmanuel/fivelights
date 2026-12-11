@@ -229,7 +229,8 @@ All API routes are mounted under `/api`; `/health` stays at the root for hosting
 fivelights/
 ├── docker-compose.yml        # Local MongoDB with a persistent named volume
 ├── docs/
-│   └── screenshots/          # README images
+│   ├── screenshots/          # README images of the live site
+│   └── design/               # Design archive: palettes, renders of every version, preview tool
 ├── .nvmrc                    # Node version for the client (22)
 ├── client/                   # React + TypeScript (Vite)
 │   ├── vite.config.ts        # Dev proxy: /api → Go on :8080
@@ -548,6 +549,8 @@ The forms use HTML constraints (`required`, `type="email"`, `minLength`) and a g
 The registration form derives its genre choices from the distinct genres in `/api/movies` instead of a hardcoded list, so it can never offer a genre the database doesn't have. A dedicated endpoint would be the scalable version.
 
 ### Visual design: light through glass
+The palettes that were compared, renders of every page in both themes, the original design, and the tool that renders them are kept in [`docs/design/`](docs/design/).
+
 The ranking is still the signature: five lights, Excellent lighting all five and Terrible one. Around it, the interface follows Apple's guidance for its Liquid Glass material rather than the usual "frost everything" glassmorphism.
 
 - **Glass is for controls, not content.** Clear glass appears only on things that float above the page: the two navigation capsules, the ranking chips on each card, the back button, secondary buttons. Panels that people read (the review, forms, notices) use a second, thicker *surface* material that is more opaque, because body text needs contrast that thin glass can't guarantee. Everything else is solid content.
