@@ -253,7 +253,8 @@ fivelights/
 │       │   ├── Still.tsx     # Trailer frame from YouTube, with a fallback when the HD still is missing
 │       │   ├── Backdrop.tsx  # The film's still, blurred into the movie page's background
 │       │   ├── BrandMark.tsx # The five-lights logo mark
-│       │   ├── Icon.tsx      # Tab-bar icons
+│       │   ├── Icon.tsx      # Tab-bar and theme icons
+│       │   ├── ThemeToggle.tsx # Light/dark switch; follows the system until the visitor chooses
 │       │   ├── RankingBulbs.tsx # Five lights encoding the ranking
 │       │   ├── Trailer.tsx   # Validated, sandboxed YouTube embed
 │       │   ├── LoginForm.tsx
@@ -264,6 +265,8 @@ fivelights/
 │       │   ├── youtube.test.ts
 │       │   ├── featured.ts   # Picks the hero film: best-ranked, stable on ties
 │       │   ├── featured.test.ts
+│       │   ├── theme.ts      # Theme choice: parse, resolve against the system, remember
+│       │   ├── theme.test.ts # Includes a check that index.html's pre-paint script uses the same key
 │       │   ├── redirect.ts   # Validates the post-login return path (same-site only)
 │       │   ├── redirect.test.ts
 │       │   ├── reviewErrors.ts # Save failures → actionable messages
@@ -552,6 +555,7 @@ The ranking is still the signature: five lights, Excellent lighting all five and
 - **The page takes the film's colours.** The trailer still is blurred into a fixed backdrop (the editor's pick on the home page, the film itself on a movie page), so the glass above it picks up that film's palette.
 - **A cool room for warm lights.** The base is a midnight blue-black rather than warm black: the brass of the lights reads warmer against it, and film imagery, which is mostly cool or neutral, doesn't turn muddy at the edges. The whole palette derives from four RGB tokens, so trying a theme means changing four lines; four were compared side by side before choosing. Blurring the image itself is a single GPU pass; layering backdrop filters would be several.
 - **Legibility first.** Text over imagery sits on a dimming gradient, as Apple recommends for clear glass. Visitors who turn on *Reduce transparency* get solid materials instead of fainter glass, *Increase contrast* strengthens text and edges, browsers without `backdrop-filter` fall back to solid fills, and the bulb warm-up and loading shimmer respect *Reduce motion*.
+- **Light and dark themes.** A sun/moon button switches between them. Until a visitor chooses, the site follows their system setting; their choice is then remembered in the browser. A few lines in `index.html` apply the theme before the first paint, so a light-theme visitor never sees a flash of dark, and a test keeps that script's storage key in step with the app's. Brass is too pale to read as text on a light ground, so text and focus rings switch to a deeper bronze. The hero keeps its dark scrim and light text in both themes, since it's a projected frame rather than part of the room.
 - **On phones, navigation moves to a tab bar** at the bottom of the screen, within thumb reach. It's a separate element from the brand capsule rather than nested in it, because a `backdrop-filter` ancestor would trap the tab bar's fixed positioning.
 - **Type:** Instrument Serif for film titles and the review, like a poster or a printed programme, with Instrument Sans for the interface. Both are bundled with the app instead of loaded from Google Fonts: one less third party on every page view.
 - **Loading shows the page's shape:** skeleton cards and a skeleton hero instead of "Loading…" text, so nothing jumps when data arrives.
@@ -1170,6 +1174,20 @@ The first live look showed two problems: the hero and some cards used uploader-d
 | Four palettes rendered side by side with the home page tinted by the editor's pick | Midnight chosen | ✅ |
 | A 2.39:1 film letterboxed inside a 16:9 frame (seen live as black bars above every image) | No bars on cards or the hero | ✅ |
 
+### Phase 7c — Light and dark themes ✅ (verified locally)
+
+| Test | Expected | Result |
+|---|---|---|
+| `parseTheme` with `light`, `dark`; with null, empty, `Dark`, `system`, a number, an object | Accepts the two; rejects the rest | ✅ |
+| `resolveTheme` with and without a saved choice, system light and dark | Saved choice wins; otherwise the system setting | ✅ |
+| `index.html` pre-paint script | Uses the app's storage key and sets `data-theme` before the app loads | ✅ |
+| Mutation: change the key in `index.html` only | Sync test fails | ✅ 1 failed |
+| Browser, system set to light, nothing saved | Opens light; button reads "Switch to dark theme" | ✅ |
+| Click the button, then reload | Dark, browser theme colour `#06080f`, still dark after reload | ✅ |
+| Storage blocked (private-window conditions) | Toggle still switches, no errors | ✅ |
+| Light theme at 1440 px and 390 px: home, movie page with admin editor, login | Readable; hero stays dark; toggle sits top right on phones | ✅ |
+| Full suite, type-check, lint, build | 63 tests pass; clean | ✅ |
+
 ---
 
 ## Roadmap
@@ -1184,6 +1202,6 @@ The first live look showed two problems: the hero and some cards used uploader-d
 | 5 | React client: browse, auth, trailer player, recommendations, admin review form | ✅ |
 | 6 | Deploy: MongoDB Atlas, API on Render, client on Vercel | ✅ |
 | 6f | Move the API from Render to Google Cloud Run | ✅ |
-| 7 | Redesign: Liquid Glass interface with trailer imagery | ✅ |
+| 7 | Redesign: Liquid Glass interface with trailer imagery, light and dark themes | ✅ |
 
 ---

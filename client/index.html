@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Movie trailers with editor reviews, each ranked on five lights." />
     <meta name="theme-color" content="#06080f" />
+    <script>
+      // Apply the theme before the first paint so the page never flashes the wrong one.
+      // Same key and rules as src/lib/theme.ts (theme.test.ts keeps them in sync).
+      ;(function () {
+        var t
+        try {
+          t = localStorage.getItem('fivelights-theme')
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
     <link rel="preconnect" href="https://i.ytimg.com" />
     <title>Five Lights</title>
   </head>

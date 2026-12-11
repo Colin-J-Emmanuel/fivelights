@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { BrandMark } from './BrandMark'
 import { Icon } from './Icon'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Layout() {
   const { status, user, logout } = useAuth()
@@ -22,7 +23,9 @@ export function Layout() {
           <BrandMark />
           <span className="brand-name">Five Lights</span>
         </Link>
-        <nav className="tabs glass" aria-label="Main">
+        <div className="topbar-end">
+          <ThemeToggle />
+          <nav className="tabs glass" aria-label="Main">
           <NavLink to="/" end className="tab">
             <Icon name="film" />
             <span>Movies</span>
@@ -52,7 +55,8 @@ export function Layout() {
               </NavLink>
             </>
           )}
-        </nav>
+          </nav>
+        </div>
       </header>
       <main>
         <Outlet />
