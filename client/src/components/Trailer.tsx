@@ -1,11 +1,9 @@
-// A YouTube video ID is exactly 11 characters from this set. Anything else is refused
-// before it can become part of a URL.
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
+import { isYouTubeId } from '../lib/youtube'
 
 export function Trailer({ youtubeId, title }: { youtubeId: string; title: string }) {
-  if (!YOUTUBE_ID.test(youtubeId)) {
+  if (!isYouTubeId(youtubeId)) {
     return (
-      <div className="trailer-missing">
+      <div className="trailer trailer-missing">
         <p>No trailer for this movie yet.</p>
       </div>
     )

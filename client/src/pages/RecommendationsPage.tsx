@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { api, errorMessage } from '../api/client'
 import type { Movie } from '../api/types'
 import { useAuth } from '../auth/useAuth'
-import { MovieCard } from '../components/MovieCard'
+import { MovieGrid } from '../components/MovieGrid'
 
 export function RecommendationsPage() {
   const { user } = useAuth()
@@ -20,34 +20,38 @@ export function RecommendationsPage() {
     return () => controller.abort()
   }, [])
 
-  const genres = user?.favorite_genres.map((g) => g.genre_name).join(', ')
+  const genres = user?.favorite_genres.map((g) => g.genre_name) ?? []
 
   return (
     <>
-      <h1 className="page-title">For you</h1>
-      <p className="lede">
-        Films ranked Okay or better in {genres ? `your genres: ${genres}` : 'your favorite genres'}, best first.
-      </p>
-      {error && (
-        <p className="form-error" role="alert">
-          Couldn't load recommendations: {error}
-        </p>
-      )}
-      {!error && !movies && <p className="status">Loading recommendations…</p>}
-      {movies && movies.length === 0 && (
-        <>
-          <p className="lede">Nothing in your genres is ranked Okay or better yet. New reviews will appear here as they're written.</p>
-          <Link to="/">Browse all movies</Link>
-        </>
-      )}
-      {movies && movies.length > 0 && (
-        <ul className="movie-grid">
-          {movies.map((m) => (
-            <li key={m.imdb_id}>
-              <MovieCard movie={m} />
-            </li>
-          ))}
-        </ul>
+      <div className="section-head section-head-page">
+        <h1 className="page-title">For you</h1>
+        <p className="lede">Films ranked Okay or better in your favorite genres, best first.</p>
+        {genres.length > 0 && (
+          <ul className="tags" aria-label="Your genres">
+            {genres.map((g) => (
+              <li key={g} className="tag">
+                {g}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {error ? (
+        <div className="notice surface" role="alert">
+          <p className="notice-title">Couldn't load recommendations</p>
+          <p>{error}</p>
+        </div>
+      ) : movies && movies.length === 0 ? (
+        <div className="notice surface">
+          <p className="notice-title">Nothing here yet</p>
+          <p>Nothing in your genres is ranked Okay or better. New reviews appear here as they're written.</p>
+          <Link to="/" className="button button-glass">
+            Browse all movies
+          </Link>
+        </div>
+      ) : (
+        <MovieGrid movies={movies} />
       )}
     </>
   )

@@ -11,7 +11,7 @@ export function RegisterPage() {
   if (user) return <Navigate to={returnPath(location.state)} replace />
 
   return (
-    <section className="auth">
+    <section className="auth surface">
       <h1 className="page-title">Create an account</h1>
       <p className="lede">Pick the genres you like. Your recommendations come from them.</p>
       <RegisterForm />

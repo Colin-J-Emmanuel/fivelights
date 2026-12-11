@@ -58,14 +58,16 @@ export function RegisterForm() {
 
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <label className="field">
-        First name
-        <input required maxLength={50} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-      </label>
-      <label className="field">
-        Last name
-        <input required maxLength={50} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-      </label>
+      <div className="field-row">
+        <label className="field">
+          First name
+          <input required maxLength={50} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+        </label>
+        <label className="field">
+          Last name
+          <input required maxLength={50} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+        </label>
+      </div>
       <label className="field">
         Email
         <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -77,7 +79,7 @@ export function RegisterForm() {
       <fieldset className="genres">
         <legend>Favorite genres</legend>
         {genres.map((g) => (
-          <label key={g.genre_id} className="check">
+          <label key={g.genre_id} className="toggle">
             <input type="checkbox" checked={selected.includes(g.genre_id)} onChange={() => toggleGenre(g.genre_id)} />
             {g.genre_name}
           </label>

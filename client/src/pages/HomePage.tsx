@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../api/client'
 import type { Movie } from '../api/types'
-import { MovieCard } from '../components/MovieCard'
+import { Backdrop } from '../components/Backdrop'
+import { FeaturedHero, FeaturedHeroSkeleton } from '../components/FeaturedHero'
+import { MovieGrid } from '../components/MovieGrid'
+import { pickFeatured } from '../lib/featured'
 
 export function HomePage() {
   const [movies, setMovies] = useState<Movie[] | null>(null)
@@ -17,24 +20,24 @@ export function HomePage() {
     return () => controller.abort()
   }, [])
 
+  const featured = movies ? pickFeatured(movies) : null
+
   return (
     <>
-      <h1 className="page-title">Now showing</h1>
-      <p className="lede">Every film is reviewed by our editor, and the review is ranked on five lights. Pick one to watch the trailer.</p>
-      {error && (
-        <p className="form-error" role="alert">
-          Couldn't load movies: {error}
-        </p>
-      )}
-      {!error && !movies && <p className="status">Loading movies…</p>}
-      {movies && (
-        <ul className="movie-grid">
-          {movies.map((m) => (
-            <li key={m.imdb_id}>
-              <MovieCard movie={m} />
-            </li>
-          ))}
-        </ul>
+      {/* The featured film's colours light the whole page, as on a movie page. */}
+      {featured && <Backdrop youtubeId={featured.youtube_id} />}
+      {error ? null : movies === null ? <FeaturedHeroSkeleton /> : featured && <FeaturedHero movie={featured} />}
+      <div className="section-head">
+        <h1 className="section-title">Now showing</h1>
+        <p className="lede">Every film is reviewed by our editor, and the review is ranked on five lights.</p>
+      </div>
+      {error ? (
+        <div className="notice surface" role="alert">
+          <p className="notice-title">Couldn't load movies</p>
+          <p>{error}</p>
+        </div>
+      ) : (
+        <MovieGrid movies={movies} />
       )}
     </>
   )

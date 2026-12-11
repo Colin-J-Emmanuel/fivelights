@@ -11,8 +11,9 @@ export function LoginPage() {
   if (user) return <Navigate to={returnPath(location.state)} replace />
 
   return (
-    <section className="auth">
-      <h1 className="page-title">Log in</h1>
+    <section className="auth surface">
+      <h1 className="page-title">Welcome back</h1>
+      <p className="lede">Log in to see films picked for your genres.</p>
       <LoginForm />
       <p className="switch">
         New here?{' '}

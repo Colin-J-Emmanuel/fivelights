@@ -14,7 +14,7 @@ A full-stack movie streaming app with AI-ranked reviews and personalized recomme
 
 ## Screenshots
 
-![The catalog: each film as a title card, its ranking shown as five marquee bulbs](docs/screenshots/home.png)
+![The catalog: the editor's pick as a hero, then every film as a trailer still with its ranking on a glass chip](docs/screenshots/home.png)
 
 <p>
   <img src="docs/screenshots/movie-detail.png" width="68%" alt="A movie page with the trailer playing beside the editor's review and its ranking" />
@@ -246,14 +246,24 @@ fivelights/
 │       ├── components/
 │       │   ├── ReviewEditor.tsx # Admin-only: write a review, rank it with the LLM, update in place
 │       │   ├── RequireAuth.tsx # Route guard: redirects signed-out visitors to /login, remembering where they were going
-│       │   ├── Layout.tsx    # Header and navigation shared by every page
-│       │   ├── MovieCard.tsx # Typographic title card for the grid
-│       │   ├── RankingBulbs.tsx # Five marquee bulbs encoding the ranking
+│       │   ├── Layout.tsx    # Glass brand and nav capsules; the nav becomes a bottom tab bar on phones
+│       │   ├── MovieCard.tsx # Trailer still, glass ranking chip, title; plus its loading skeleton
+│       │   ├── MovieGrid.tsx # The card grid, or skeleton cards while loading
+│       │   ├── FeaturedHero.tsx # Home page hero for the editor's best-ranked pick
+│       │   ├── Still.tsx     # Trailer frame from YouTube, with a fallback when the HD still is missing
+│       │   ├── Backdrop.tsx  # The film's still, blurred into the movie page's background
+│       │   ├── BrandMark.tsx # The five-lights logo mark
+│       │   ├── Icon.tsx      # Tab-bar icons
+│       │   ├── RankingBulbs.tsx # Five lights encoding the ranking
 │       │   ├── Trailer.tsx   # Validated, sandboxed YouTube embed
 │       │   ├── LoginForm.tsx
 │       │   └── RegisterForm.tsx
 │       ├── lib/
 │       │   ├── ranking.ts    # Ranking value → lit bulbs and display label
+│       │   ├── youtube.ts    # One YouTube ID check for embeds and stills; still URLs
+│       │   ├── youtube.test.ts
+│       │   ├── featured.ts   # Picks the hero film: best-ranked, stable on ties
+│       │   ├── featured.test.ts
 │       │   ├── redirect.ts   # Validates the post-login return path (same-site only)
 │       │   ├── redirect.test.ts
 │       │   ├── reviewErrors.ts # Save failures → actionable messages
@@ -266,7 +276,7 @@ fivelights/
 │       │   ├── RegisterPage.tsx
 │       │   └── NotFoundPage.tsx
 │       ├── App.tsx           # Route table
-│       ├── index.css         # Design tokens and all styles
+│       ├── index.css         # Design tokens, the two materials, and all styles
 │       └── main.tsx          # Root: StrictMode, router, AuthProvider
 └── server/
     ├── Dockerfile            # Two-stage build: static Go binary on distroless, non-root
@@ -534,8 +544,19 @@ The forms use HTML constraints (`required`, `type="email"`, `minLength`) and a g
 ### Genres come from the catalog
 The registration form derives its genre choices from the distinct genres in `/api/movies` instead of a hardcoded list, so it can never offer a genre the database doesn't have. A dedicated endpoint would be the scalable version.
 
-### Visual design: a cinema marquee
-The interface is built around the product's distinctive feature, the editorial ranking, shown as a row of five marquee bulbs (Excellent lights all five, Terrible one, unranked none). It is the one bold element; everything else stays quiet: oxblood "theatre velvet" surfaces rather than the near-black of most streaming apps, brass for lit bulbs and interactive states, and a condensed display face (Big Shoulders Display, drawn from Chicago signage) for titles over Instrument Sans for text. The catalog has no poster images, so cards are typographic title cards rather than placeholder art. The bulbs light in sequence once on the detail page, and only when the visitor hasn't asked their system to reduce motion. Screen readers hear one phrase per ranking ("Ranking: Good"), not five shapes.
+### Visual design: light through glass
+The ranking is still the signature: five lights, Excellent lighting all five and Terrible one. Around it, the interface follows Apple's guidance for its Liquid Glass material rather than the usual "frost everything" glassmorphism.
+
+- **Glass is for controls, not content.** Clear glass appears only on things that float above the page: the two navigation capsules, the ranking chips on each card, the back button, secondary buttons. Panels that people read (the review, forms, notices) use a second, thicker *surface* material that is more opaque, because body text needs contrast that thin glass can't guarantee. Everything else is solid content.
+- **Glass needs something behind it.** The catalog has no posters, so cards and the hero use frames from each film's trailer, taken from the YouTube ID the app already validates. The ID goes through the same check as the trailer embed before it becomes part of an image URL. A video's default thumbnail is designed by its uploader and often has words like "CLASSIC TRAILER" drawn in, which collided with the hero title, so the app asks first for a plain frame YouTube captures from the middle of every video: HD if it exists, then standard, then the designed thumbnail as a last resort. A missing image comes back as a tiny placeholder, sometimes with a 404 and sometimes without, so either signal moves on to the next source. Standard frames are letterboxed 4:3, and a 16:9 crop removes the bars.
+- **The page takes the film's colours.** The trailer still is blurred into a fixed backdrop (the editor's pick on the home page, the film itself on a movie page), so the glass above it picks up that film's palette.
+- **A cool room for warm lights.** The base is a midnight blue-black rather than warm black: the brass of the lights reads warmer against it, and film imagery, which is mostly cool or neutral, doesn't turn muddy at the edges. The whole palette derives from four RGB tokens, so trying a theme means changing four lines; four were compared side by side before choosing. Blurring the image itself is a single GPU pass; layering backdrop filters would be several.
+- **Legibility first.** Text over imagery sits on a dimming gradient, as Apple recommends for clear glass. Visitors who turn on *Reduce transparency* get solid materials instead of fainter glass, *Increase contrast* strengthens text and edges, browsers without `backdrop-filter` fall back to solid fills, and the bulb warm-up and loading shimmer respect *Reduce motion*.
+- **On phones, navigation moves to a tab bar** at the bottom of the screen, within thumb reach. It's a separate element from the brand capsule rather than nested in it, because a `backdrop-filter` ancestor would trap the tab bar's fixed positioning.
+- **Type:** Instrument Serif for film titles and the review, like a poster or a printed programme, with Instrument Sans for the interface. Both are bundled with the app instead of loaded from Google Fonts: one less third party on every page view.
+- **Loading shows the page's shape:** skeleton cards and a skeleton hero instead of "Loading…" text, so nothing jumps when data arrives.
+
+This replaced a first design built on oxblood "theatre velvet" and typographic title cards. That one worked, but text-only cards and a single flat colour gave the eye nothing to land on.
 
 ### Real URLs with client-side routing
 React Router gives every view an address (`/`, `/movies/:imdbId`, `/login`, `/register`, plus a catch-all), so the back button, bookmarks, and shared links work. Navigation swaps views without reloading the page. Deep links work because the server returns `index.html` for any non-file path (Vite does this in development; the production host will be configured the same way). Signed-in visitors to `/login` or `/register` are redirected home with a history replace, so Back doesn't return them to a form they no longer need.
@@ -1116,6 +1137,38 @@ The only other console error is a `404` for a `maxresdefault.webp` thumbnail req
 
 The first Vercel build after the switch failed: the new rewrite had been pasted over the `headers` entry, and Vercel's schema validation rejected `headers[0]` for having a `destination`. Vercel kept serving the previous deployment, so the live site never broke, and the fix restored both blocks.
 
+### Phase 7a — Liquid Glass redesign ✅ (verified locally)
+
+- Two materials (clear glass for controls, frosted surface for reading), trailer stills as card and hero imagery, a film-tinted backdrop on movie pages, a bottom tab bar on phones, skeleton loading, self-hosted fonts
+- `lib/youtube.ts` now holds the one YouTube ID check, shared by the trailer embed and the stills; `lib/featured.ts` picks the hero film
+
+| Test | Expected | Result |
+|---|---|---|
+| `isYouTubeId` with valid IDs; empty, short, long, path traversal, URL characters, trailing space | Accepts the valid; rejects all six | ✅ |
+| `stillUrl` with a valid ID; with markup and with an empty string | Both qualities' URLs; `null`, never a URL | ✅ |
+| `pickFeatured`: best ranked, tie, ranked vs unranked, all unranked, empty | Best one; first in catalog order; any ranked; first film; `null` | ✅ |
+| Mutation: allow ties to replace the pick (`<` → `<=`) | Tie and all-unranked tests fail | ✅ 2 failed |
+| Mutation: drop the `$` anchor from the ID pattern | "too long" test fails | ✅ 1 failed |
+| Full suite, type-check, lint, production build | 47 tests pass; clean | ✅ |
+| Browser at 1440 px and 390 px with sample data: home, movie page, admin editor, For you, login, register, 404 | Renders with no console errors | ✅ |
+| YouTube's letterboxed 4:3 still in a 16:9 card | Bars cropped away | ✅ |
+| API that never answers | Skeleton hero and cards, no layout jump | ✅ |
+| Phone width | Nav detaches into a bottom tab bar; name fields stack | ✅ |
+
+The browser checks used generated stand-in images, because the build sandbox couldn't reach YouTube. Still to confirm on the live site: real trailer stills load, including the fallback for a film with no HD still.
+
+### Phase 7b — Plain frames and a cooler palette ✅ (verified locally)
+
+The first live look showed two problems: the hero and some cards used uploader-designed thumbnails with "CLASSIC TRAILER" drawn in, behind the film title, and the warm brown-black around the imagery looked muddy.
+
+| Test | Expected | Result |
+|---|---|---|
+| `stillSources` for HD and standard quality | Plain HD frame → plain standard frame → designed thumbnail, in that order | ✅ |
+| `stillSources` with an invalid ID | No URLs | ✅ |
+| Mutation: put the designed HD thumbnail first again | Ordering test fails | ✅ 1 failed |
+| Full suite, type-check, lint, build | 48 tests pass; clean | ✅ |
+| Four palettes rendered side by side with the home page tinted by the editor's pick | Midnight chosen | ✅ |
+
 ---
 
 ## Roadmap
@@ -1130,5 +1183,6 @@ The first Vercel build after the switch failed: the new rewrite had been pasted 
 | 5 | React client: browse, auth, trailer player, recommendations, admin review form | ✅ |
 | 6 | Deploy: MongoDB Atlas, API on Render, client on Vercel | ✅ |
 | 6f | Move the API from Render to Google Cloud Run | ✅ |
+| 7 | Redesign: Liquid Glass interface with trailer imagery | ✅ |
 
 ---

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError, errorMessage } from '../api/client'
 import type { Movie } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { Backdrop } from '../components/Backdrop'
 import { RankingBulbs } from '../components/RankingBulbs'
 import { ReviewEditor } from '../components/ReviewEditor'
 import { Trailer } from '../components/Trailer'
@@ -32,26 +33,48 @@ function MovieDetail({ imdbId }: { imdbId: string }) {
 
   if (error) {
     return (
-      <>
+      <div className="notice surface notice-page">
         <h1 className="page-title">Movie not found</h1>
-        <p className="lede">{error}</p>
-        <Link to="/">Go to all movies</Link>
-      </>
+        <p>{error}</p>
+        <Link to="/" className="button button-glass">
+          Go to all movies
+        </Link>
+      </div>
     )
   }
-  if (!movie) return <p className="status">Loading…</p>
+
+  if (!movie) {
+    return (
+      <div className="detail-skeleton" aria-busy="true" aria-label="Loading movie">
+        <div className="shimmer line line-hero" />
+        <div className="detail">
+          <div className="shimmer trailer" />
+          <div className="shimmer panel-skeleton" />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <>
-      <Link to="/" className="back-link">
-        All movies
+      <Backdrop youtubeId={movie.youtube_id} />
+      <Link to="/" className="back glass">
+        <span aria-hidden="true">←</span> All movies
       </Link>
-      <h1 className="page-title">{movie.title}</h1>
-      <p className="lede">{movie.genre.map((g) => g.genre_name).join(', ')}</p>
+      <header className="detail-head">
+        <ul className="tags" aria-label="Genres">
+          {movie.genre.map((g) => (
+            <li key={g.genre_id} className="tag">
+              {g.genre_name}
+            </li>
+          ))}
+        </ul>
+        <h1 className="page-title">{movie.title}</h1>
+      </header>
       <div className="detail">
         <Trailer youtubeId={movie.youtube_id} title={movie.title} />
-        <section aria-labelledby="review-heading">
-          <h2 id="review-heading" className="review-heading">
+        <section className="review surface" aria-labelledby="review-heading">
+          <h2 id="review-heading" className="eyebrow">
             Our review
           </h2>
           {/* Keyed by ranking so the bulbs replay their warm-up when a save changes it. */}
