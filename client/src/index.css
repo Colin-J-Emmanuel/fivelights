@@ -404,6 +404,14 @@ form[aria-busy='true'] .button {
   object-fit: cover;
 }
 
+/* The wide hero is shorter than a 16:9 frame but taller than a 2.39:1 picture, so the
+   film's own letterbox bars would show at the top and bottom; a slight zoom covers them. */
+@media (min-width: 40.01rem) {
+  .hero-still {
+    transform: scale(1.16);
+  }
+}
+
 /* The dimming layer Apple recommends under text on clear glass, shaped so the image
    stays bright where there's no text. */
 .hero::after {
@@ -471,7 +479,10 @@ form[aria-busy='true'] .button {
 
 .card-media {
   position: relative;
-  aspect-ratio: 16 / 9;
+  /* Cinemascope, not 16:9: most trailers here are 2.39:1 films letterboxed inside a 16:9
+     video, so a 16:9 card shows the black bars. A 2.39:1 card crops them away, and only
+     trims a little from films shot at the narrower 1.85:1. */
+  aspect-ratio: 2.39 / 1;
   overflow: hidden;
   border-radius: var(--r-md);
   background: var(--ink-2);
