@@ -1,0 +1,32 @@
+{
+  "about": "Palettes tried for the Five Lights redesign (December 2026). Each is the four RGB tokens at the top of client/src/index.css; every other colour derives from them. Paste a palette's values over --base-rgb, --raised-rgb, --glow-rgb and --accent-rgb to switch.",
+  "in_use": "midnight",
+  "dark": [
+    {
+      "id": "midnight", "name": "Midnight", "status": "in use",
+      "base": "6 8 15", "raised": "16 20 32", "glow": "38 70 150", "accent": "232 181 92",
+      "notes": "Blue-black room, cool blue glow. Brass reads warmest against it, and film frames (mostly cool or neutral) stay clean at the edges."
+    },
+    {
+      "id": "warm", "name": "Warm", "status": "replaced",
+      "base": "11 9 10", "raised": "24 19 22", "glow": "130 32 58", "accent": "227 177 88",
+      "notes": "First version of the redesign, carried over from the v1 velvet look. Edges turned muddy next to real trailer frames."
+    },
+    {
+      "id": "graphite", "name": "Graphite", "status": "considered",
+      "base": "10 10 11", "raised": "22 22 25", "glow": "95 95 110", "accent": "236 203 132",
+      "notes": "Neutral grey-black, champagne lights. Most restrained and Apple-like; least character of its own."
+    },
+    {
+      "id": "plum", "name": "Plum", "status": "considered",
+      "base": "12 8 16", "raised": "27 19 35", "glow": "105 45 150", "accent": "240 178 90",
+      "notes": "Violet-black, purple glow. Theatrical, but competes with warm or saturated film imagery."
+    }
+  ],
+  "light": {
+    "name": "Midnight, house lights up", "status": "in use (light theme)",
+    "base": "241 243 247", "raised": "255 255 255", "glow": "125 155 235", "accent": "222 163 62",
+    "text": "16 20 32", "accent_text": "#8a5a10",
+    "notes": "Brass is too pale for text on light grounds, so labels and focus rings use bronze #8a5a10. The hero keeps its dark scrim and light text in both themes."
+  }
+}

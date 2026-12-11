@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Lights palettes</title>
+<meta name="claude:search" content="A swatch book of four colour palettes tried for the Five Lights movie app: warm, midnight, graphite and plum. Each palette shows its four colour tokens as large chips, a small live sample of the glass ranking chip, a full home-page preview, and the CSS to paste. Midnight is marked as the palette in use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet reference, like a grading lab's swatch book
+   IDEA a colour-grading card: each palette is a strip of chips with its film frame
+   PICTURE the four chips + a live glass-and-bulbs specimen + the real home-page render
+   COLOUR AND TYPE neutral paper/ink chrome so palettes speak; Instrument Serif + Sans, as in the app
+   LAYOUT one column of palette cards, chips across the top, preview and code below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#0e0e10);--card:light-dark(#fff,#17171a);--ink:light-dark(#141416,#eeeae5);--ink2:light-dark(#5d5a57,#a7a29c);--line:light-dark(#e3dfda,#2a2a2e);--brass:#c98f2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(40px,6vw,64px)}
+.top p{color:var(--ink2);max-width:62ch;margin:.8rem 0 0}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
+.jump i{width:14px;height:14px;border-radius:50%;display:inline-block}
+</style>
+<header class="band top">
+  <h1>Five Lights palettes</h1>
+  <p>Four palettes compared for the redesign on 10 December 2026, each rendered on the real home page with The Dark Knight as the editor's pick. Midnight is the one in use. Every colour in the app derives from these four values at the top of <code>client/src/index.css</code>, so switching palettes means pasting four lines.</p>
+  <ul class="jump" id="jump"></ul>
+</header>
+
+<style>
+.pal{scroll-margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);margin-bottom:28px}
+.pal-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 1rem}
+.pal-head h2{font-size:clamp(32px,4vw,44px)}
+.badge{padding:.35rem .8rem;border-radius:999px;background:var(--brass);color:#1a1206;font-weight:600;font-size:14px}
+.why{color:var(--ink2);margin:.6rem 0 1.2rem;max-width:70ch}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.chip{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.chip .sw{height:92px}
+.chip .lab{padding:.55rem .7rem;font-size:14px}
+.chip .lab b{display:block;font-weight:600}
+.chip .lab span{color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.shot{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
+.spec{position:relative;border-radius:14px;overflow:hidden;min-height:180px;display:grid;place-items:center;padding:24px}
+.glasschip{display:inline-flex;align-items:center;gap:.6rem;padding:.55rem .9rem;border-radius:999px;border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.22),0 6px 18px rgb(0 0 0/.35);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);color:#f5f0eb;font-size:14px;font-weight:500}
+.bulb{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:4px;background:rgb(255 255 255/.16)}
+.btn{margin-top:14px;display:inline-flex;align-items:center;min-height:40px;padding:0 1.1rem;border-radius:999px;font-weight:600;font-size:14px;color:#1a1206}
+.code{margin-top:16px;position:relative}
+pre{overflow-x:auto;margin:0;padding:14px 16px;border-radius:12px;background:light-dark(#f4f2ef,#0e0e10);border:1px solid var(--line);font:13.5px/1.6 ui-monospace,Menlo,monospace}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 .9rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px 'Instrument Sans',sans-serif;cursor:pointer}
+.copy:focus-visible,.jump a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media(max-width:760px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" id="list" style="padding-top:0"></main>
+
+<style>.foot{color:var(--ink2);font-size:14px;padding-top:0}</style>
+<footer class="band foot">Previews were rendered in a test browser with sample reviews; apart from The Dark Knight, the card images are generated stand-ins for trailer frames. The same palettes, as data: palettes.json.</footer>
+
+<script>
+{
+const P = [
+  {id:'midnight', key:'B-midnight', file:'B-midnight', name:'Midnight', live:true, base:'6 8 15', raised:'16 20 32', glow:'38 70 150', accent:'232 181 92',
+   why:'Blue-black room with a cool blue glow. The brass lights read warmest against it, and film frames, which are mostly cool or neutral, stay clean at the edges.'},
+  {id:'warm', key:'A-current-warm', file:'A-warm', name:'Warm', base:'11 9 10', raised:'24 19 22', glow:'130 32 58', accent:'227 177 88',
+   why:'The first redesign: brown-black with an oxblood glow, carried over from the old "theatre velvet" look. Next to real trailer frames the edges turned muddy.'},
+  {id:'graphite', key:'C-graphite', file:'C-graphite', name:'Graphite', base:'10 10 11', raised:'22 22 25', glow:'95 95 110', accent:'236 203 132',
+   why:'Neutral grey-black with champagne lights. The most Apple-like and the most restrained; it lets each film tint the page, but has the least character of its own.'},
+  {id:'plum', key:'D-plum', file:'D-plum', name:'Plum', base:'12 8 16', raised:'27 19 35', glow:'105 45 150', accent:'240 178 90',
+   why:'Violet-black with a purple glow. Rich and theatrical, but the purple competes with posters that are already warm or saturated.'},
+];
+const LABELS = [['base','Room'],['raised','Panels'],['glow','Glow'],['accent','Lights']];
+const rgb = (v, a) => a == null ? `rgb(${v})` : `rgb(${v} / ${a})`;
+const hex = v => '#' + v.split(' ').map(n => (+n).toString(16).padStart(2, '0')).join('');
+const css = p => `  --base-rgb: ${p.base};\n  --raised-rgb: ${p.raised};\n  --glow-rgb: ${p.glow};\n  --accent-rgb: ${p.accent};`;
+
+document.getElementById('jump').innerHTML = P.map(p =>
+  `<li><a href="#${p.id}"><i style="background:${rgb(p.accent)};box-shadow:0 0 0 4px ${rgb(p.base)}"></i>${p.name}${p.live ? ' (in use)' : ''}</a></li>`).join('');
+
+document.getElementById('list').innerHTML = P.map(p => `
+  <section class="pal" id="${p.id}" aria-labelledby="${p.id}-h">
+    <div class="pal-head"><h2 id="${p.id}-h">${p.name}</h2>${p.live ? '<span class="badge">In use</span>' : ''}</div>
+    <p class="why">${p.why}</p>
+    <div class="chips">${LABELS.map(([k, l]) => `
+      <div class="chip"><div class="sw" style="background:${rgb(p[k])}"></div>
+        <div class="lab"><b>${l}</b><span>${hex(p[k])} · rgb ${p[k]}</span></div></div>`).join('')}
+    </div>
+    <div class="row">
+      <img class="shot" src="previews/${p.file}.jpg" width="1200" height="750" alt="${p.name} palette on the home page: The Dark Knight as the editor's pick above the film grid" loading="lazy">
+      <div class="spec" style="background:radial-gradient(120% 90% at 20% 0%, ${rgb(p.glow, .55)}, transparent 60%), ${rgb(p.base)}">
+        <div style="text-align:center">
+          <span class="glasschip" style="background:${rgb(p.raised, .48)}">
+            <span>${[1,1,1,1,0].map(on => `<i class="bulb" style="${on ? `background:radial-gradient(circle at 35% 30%,#fff3d6,${rgb(p.accent)} 60%);box-shadow:0 0 7px ${rgb(p.accent, .85)}` : ''}"></i>`).join('')}</span>Good
+          </span><br>
+          <span class="btn" style="background:${rgb(p.accent)}">Watch the trailer</span>
+        </div>
+      </div>
+    </div>
+    <div class="code"><pre><code>${css(p)}</code></pre><button class="copy" type="button" data-id="${p.id}">Copy</button></div>
+  </section>`).join('');
+
+document.getElementById('list').addEventListener('click', async e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const p = P.find(x => x.id === b.dataset.id);
+  try { await navigator.clipboard.writeText(css(p)); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+});
+}
+</script>
+</body>
+</html>

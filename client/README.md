@@ -229,7 +229,8 @@ All API routes are mounted under `/api`; `/health` stays at the root for hosting
 fivelights/
 ├── docker-compose.yml        # Local MongoDB with a persistent named volume
 ├── docs/
-│   └── screenshots/          # README images
+│   ├── screenshots/          # README images of the live site
+│   └── design/               # Design archive: palettes, renders of every version, preview tool
 ├── .nvmrc                    # Node version for the client (22)
 ├── client/                   # React + TypeScript (Vite)
 │   ├── vite.config.ts        # Dev proxy: /api → Go on :8080
@@ -253,7 +254,8 @@ fivelights/
 │       │   ├── Still.tsx     # Trailer frame from YouTube, with a fallback when the HD still is missing
 │       │   ├── Backdrop.tsx  # The film's still, blurred into the movie page's background
 │       │   ├── BrandMark.tsx # The five-lights logo mark
-│       │   ├── Icon.tsx      # Tab-bar icons
+│       │   ├── Icon.tsx      # Tab-bar and theme icons
+│       │   ├── ThemeToggle.tsx # Light/dark switch; follows the system until the visitor chooses
 │       │   ├── RankingBulbs.tsx # Five lights encoding the ranking
 │       │   ├── Trailer.tsx   # Validated, sandboxed YouTube embed
 │       │   ├── LoginForm.tsx
@@ -264,6 +266,8 @@ fivelights/
 │       │   ├── youtube.test.ts
 │       │   ├── featured.ts   # Picks the hero film: best-ranked, stable on ties
 │       │   ├── featured.test.ts
+│       │   ├── theme.ts      # Theme choice: parse, resolve against the system, remember
+│       │   ├── theme.test.ts # Includes a check that index.html's pre-paint script uses the same key
 │       │   ├── redirect.ts   # Validates the post-login return path (same-site only)
 │       │   ├── redirect.test.ts
 │       │   ├── reviewErrors.ts # Save failures → actionable messages
@@ -545,13 +549,16 @@ The forms use HTML constraints (`required`, `type="email"`, `minLength`) and a g
 The registration form derives its genre choices from the distinct genres in `/api/movies` instead of a hardcoded list, so it can never offer a genre the database doesn't have. A dedicated endpoint would be the scalable version.
 
 ### Visual design: light through glass
+The palettes that were compared, renders of every page in both themes, the original design, and the tool that renders them are kept in [`docs/design/`](docs/design/).
+
 The ranking is still the signature: five lights, Excellent lighting all five and Terrible one. Around it, the interface follows Apple's guidance for its Liquid Glass material rather than the usual "frost everything" glassmorphism.
 
 - **Glass is for controls, not content.** Clear glass appears only on things that float above the page: the two navigation capsules, the ranking chips on each card, the back button, secondary buttons. Panels that people read (the review, forms, notices) use a second, thicker *surface* material that is more opaque, because body text needs contrast that thin glass can't guarantee. Everything else is solid content.
-- **Glass needs something behind it.** The catalog has no posters, so cards and the hero use frames from each film's trailer, taken from the YouTube ID the app already validates. The ID goes through the same check as the trailer embed before it becomes part of an image URL. A video's default thumbnail is designed by its uploader and often has words like "CLASSIC TRAILER" drawn in, which collided with the hero title, so the app asks first for a plain frame YouTube captures from the middle of every video: HD if it exists, then standard, then the designed thumbnail as a last resort. A missing image comes back as a tiny placeholder, sometimes with a 404 and sometimes without, so either signal moves on to the next source. Standard frames are letterboxed 4:3, and a 16:9 crop removes the bars.
+- **Glass needs something behind it.** The catalog has no posters, so cards and the hero use frames from each film's trailer, taken from the YouTube ID the app already validates. The ID goes through the same check as the trailer embed before it becomes part of an image URL. A video's default thumbnail is designed by its uploader and often has words like "CLASSIC TRAILER" drawn in, which collided with the hero title, so the app asks first for a plain frame YouTube captures from the middle of every video: HD if it exists, then standard, then the designed thumbnail as a last resort. A missing image comes back as a tiny placeholder, sometimes with a 404 and sometimes without, so either signal moves on to the next source. Two kinds of black bars then have to go: standard frames are letterboxed into 4:3, and most of these films are 2.39:1 "scope" pictures with bars baked into the 16:9 trailer itself. Cards use a 2.39:1 frame, which crops both away, and the wide hero zooms slightly for the same reason.
 - **The page takes the film's colours.** The trailer still is blurred into a fixed backdrop (the editor's pick on the home page, the film itself on a movie page), so the glass above it picks up that film's palette.
 - **A cool room for warm lights.** The base is a midnight blue-black rather than warm black: the brass of the lights reads warmer against it, and film imagery, which is mostly cool or neutral, doesn't turn muddy at the edges. The whole palette derives from four RGB tokens, so trying a theme means changing four lines; four were compared side by side before choosing. Blurring the image itself is a single GPU pass; layering backdrop filters would be several.
 - **Legibility first.** Text over imagery sits on a dimming gradient, as Apple recommends for clear glass. Visitors who turn on *Reduce transparency* get solid materials instead of fainter glass, *Increase contrast* strengthens text and edges, browsers without `backdrop-filter` fall back to solid fills, and the bulb warm-up and loading shimmer respect *Reduce motion*.
+- **Light and dark themes.** A sun/moon button switches between them. Until a visitor chooses, the site follows their system setting; their choice is then remembered in the browser. A few lines in `index.html` apply the theme before the first paint, so a light-theme visitor never sees a flash of dark, and a test keeps that script's storage key in step with the app's. Brass is too pale to read as text on a light ground, so text and focus rings switch to a deeper bronze. The hero keeps its dark scrim and light text in both themes, since it's a projected frame rather than part of the room.
 - **On phones, navigation moves to a tab bar** at the bottom of the screen, within thumb reach. It's a separate element from the brand capsule rather than nested in it, because a `backdrop-filter` ancestor would trap the tab bar's fixed positioning.
 - **Type:** Instrument Serif for film titles and the review, like a poster or a printed programme, with Instrument Sans for the interface. Both are bundled with the app instead of loaded from Google Fonts: one less third party on every page view.
 - **Loading shows the page's shape:** skeleton cards and a skeleton hero instead of "Loading…" text, so nothing jumps when data arrives.
@@ -1168,6 +1175,21 @@ The first live look showed two problems: the hero and some cards used uploader-d
 | Mutation: put the designed HD thumbnail first again | Ordering test fails | ✅ 1 failed |
 | Full suite, type-check, lint, build | 48 tests pass; clean | ✅ |
 | Four palettes rendered side by side with the home page tinted by the editor's pick | Midnight chosen | ✅ |
+| A 2.39:1 film letterboxed inside a 16:9 frame (seen live as black bars above every image) | No bars on cards or the hero | ✅ |
+
+### Phase 7c — Light and dark themes ✅ (verified locally)
+
+| Test | Expected | Result |
+|---|---|---|
+| `parseTheme` with `light`, `dark`; with null, empty, `Dark`, `system`, a number, an object | Accepts the two; rejects the rest | ✅ |
+| `resolveTheme` with and without a saved choice, system light and dark | Saved choice wins; otherwise the system setting | ✅ |
+| `index.html` pre-paint script | Uses the app's storage key and sets `data-theme` before the app loads | ✅ |
+| Mutation: change the key in `index.html` only | Sync test fails | ✅ 1 failed |
+| Browser, system set to light, nothing saved | Opens light; button reads "Switch to dark theme" | ✅ |
+| Click the button, then reload | Dark, browser theme colour `#06080f`, still dark after reload | ✅ |
+| Storage blocked (private-window conditions) | Toggle still switches, no errors | ✅ |
+| Light theme at 1440 px and 390 px: home, movie page with admin editor, login | Readable; hero stays dark; toggle sits top right on phones | ✅ |
+| Full suite, type-check, lint, build | 63 tests pass; clean | ✅ |
 
 ---
 
@@ -1183,6 +1205,6 @@ The first live look showed two problems: the hero and some cards used uploader-d
 | 5 | React client: browse, auth, trailer player, recommendations, admin review form | ✅ |
 | 6 | Deploy: MongoDB Atlas, API on Render, client on Vercel | ✅ |
 | 6f | Move the API from Render to Google Cloud Run | ✅ |
-| 7 | Redesign: Liquid Glass interface with trailer imagery | ✅ |
+| 7 | Redesign: Liquid Glass interface with trailer imagery, light and dark themes | ✅ |
 
 ---
