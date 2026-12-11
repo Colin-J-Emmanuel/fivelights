@@ -472,20 +472,31 @@ form[aria-busy='true'] .button {
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
 }
 
-.hero-still {
+/* Letterbox bars, whatever the hero's shape. A frame can carry bars twice: the film's own
+   (2.39:1 inside the 16:9 video) and YouTube's (16:9 inside the 4:3 standard image). So the
+   image is first cut to its 2.39:1 picture by .hero-crop, and that strip then covers the hero
+   like object-fit: cover would: it grows until it fills both the width and the height. */
+.hero-media {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.hero-crop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 239cqh);
+  aspect-ratio: 2.39 / 1;
+  overflow: hidden;
+  translate: -50% -50%;
+}
+
+.hero-still {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* The wide hero is shorter than a 16:9 frame but taller than a 2.39:1 picture, so the
-   film's own letterbox bars would show at the top and bottom; a slight zoom covers them. */
-@media (min-width: 40.01rem) {
-  .hero-still {
-    transform: scale(1.16);
-  }
 }
 
 /* The dimming layer Apple recommends under text on clear glass, shaped so the image

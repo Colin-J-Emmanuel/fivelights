@@ -9,7 +9,11 @@ export function FeaturedHero({ movie }: { movie: Movie }) {
 
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <Still youtubeId={movie.youtube_id} quality="maxres" eager className="hero-still" />
+      <div className="hero-media" aria-hidden="true">
+        <div className="hero-crop">
+          <Still youtubeId={movie.youtube_id} quality="maxres" eager className="hero-still" />
+        </div>
+      </div>
       <div className="hero-content">
         <p className="eyebrow">{ranked ? "Editor's pick" : 'Now showing'}</p>
         <h2 id="hero-title" className="hero-title">
